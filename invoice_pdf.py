@@ -3,13 +3,15 @@ from reportlab.pdfgen import canvas
 from reportlab.lib.colors import HexColor
 from io import BytesIO
 
-# ---- CONFIGURATION ----
+# ---- CONFIGURATION (YOUR REAL DETAILS) ----
 GREEN = HexColor("#8FBF3D")
-RED = HexColor("#b30000")  
+RED = HexColor("#b30000")
 COMPANY_NAME = "ARYAN TRAVELS"
 MOBILE = "+91 9594442085 / +91 9920103070"
 EMAIL = "tripathiramesh.7299@gmail.com"
-ADDRESS = "02/B/16 MMRDA COLONY, J.V.L.R, OP DURGA NAGAR, ANDHERI EAST, MUMBAI -  400093"
+# Split address to fit nicely
+ADDRESS = "02/B/16 MMRDA COLONY, J.V.L.R, OP DURGA NAGAR, ANDHERI EAST, MUMBAI - 400093"
+
 BANK_DETAILS = (
     "Bank Details\n"
     "Bank Name: ICICI Bank\n"
@@ -39,27 +41,31 @@ def generate_outstation_pdf(data):
     c.setFont("Helvetica", 10)
     c.drawRightString(w-40, h-70, f"Mobile: {MOBILE}")
     c.drawRightString(w-40, h-85, f"Email: {EMAIL}")
-    c.drawRightString(w-40, h-100, ADDRESS)
+    
+    # Address Split (To look professional)
+    c.setFont("Helvetica", 9)
+    c.drawRightString(w-40, h-100, ADDRESS_LINE1)
+    c.drawRightString(w-40, h-112, ADDRESS_LINE2)
 
     # --- BILL TO ---
     c.setFont("Helvetica-Bold", 10)
-    c.drawString(40, h-140, "BILL TO")
+    c.drawString(40, h-150, "BILL TO")
     c.setFont("Helvetica", 10)
-    c.drawString(40, h-155, data["customer"])
-    c.drawRightString(w-40, h-140, f"Invoice #: {data['invoice_no']}")
-    c.drawRightString(w-40, h-155, f"Date: {data['date']}")
+    c.drawString(40, h-165, data["customer"])
+    c.drawRightString(w-40, h-150, f"Invoice #: {data['invoice_no']}")
+    c.drawRightString(w-40, h-165, f"Date: {data['date']}")
 
     # --- TABLE ---
     c.setFillColor(GREEN)
-    c.rect(40, h-190, w-80, 22, fill=1, stroke=0)
+    c.rect(40, h-200, w-80, 22, fill=1, stroke=0)
     c.setFillColorRGB(1,1,1)
     c.setFont("Helvetica-Bold", 10)
-    c.drawString(50, h-185, "Vehicle / Description")
-    c.drawString(260, h-185, "KMs")
-    c.drawString(360, h-185, "Rate")
-    c.drawString(450, h-185, "Amount")
+    c.drawString(50, h-195, "Vehicle / Description")
+    c.drawString(260, h-195, "KMs")
+    c.drawString(360, h-195, "Rate")
+    c.drawString(450, h-195, "Amount")
 
-    y = h-215
+    y = h-225
     c.setFillColorRGB(0,0,0)
     c.setFont("Helvetica-Bold", 10)
     c.drawString(50, y, data["vehicle"])
@@ -110,8 +116,8 @@ def generate_outstation_pdf(data):
     qr_size = 120
     try:
         c.setFont("Helvetica-Bold", 8)
-        c.drawRightString(w-40, y_section, "SCAN TO PAY")
-        c.drawImage("assets/payment_qr.png", w-130, y_section - 130, width=qr_size, height=qr_size, mask='auto')
+        c.drawRightString(w-40, y_section + 10, "SCAN TO PAY")
+        c.drawImage("assets/payment_qr.png", w-130, y_section - 110, width=qr_size, height=qr_size, mask='auto')
     except: pass
 
     # Signature
@@ -129,7 +135,7 @@ def generate_outstation_pdf(data):
 
 
 # ==========================================
-# 2. LOCAL PDF (FIXED TABLE & QR)
+# 2. LOCAL PDF (UPDATED WITH REAL INFO)
 # ==========================================
 def generate_local_pdf(data):
     buffer = BytesIO()
@@ -149,40 +155,42 @@ def generate_local_pdf(data):
     
     c.setFillColorRGB(0,0,0)
     c.setFont("Helvetica", 9)
-    c.drawRightString(w-40, h-65, ADDRESS)
-    c.drawRightString(w-40, h-78, f"Mobile: {MOBILE}")
-    c.drawRightString(w-40, h-90, f"Email: {EMAIL}")
+    # Split address to ensure it doesn't overlap logo
+    c.drawRightString(w-40, h-65, ADDRESS_LINE1)
+    c.drawRightString(w-40, h-77, ADDRESS_LINE2)
+    c.drawRightString(w-40, h-92, f"Mobile: {MOBILE}")
+    c.drawRightString(w-40, h-105, f"Email: {EMAIL}")
 
     c.setStrokeColor(RED); c.setLineWidth(2)
-    c.line(40, h-105, w-40, h-105); c.setLineWidth(1)
+    c.line(40, h-115, w-40, h-115); c.setLineWidth(1)
 
     # --- INFO BAR ---
     c.setFillColor(HexColor("#eeeeee"))
-    c.rect(40, h-135, w-80, 20, fill=1, stroke=0)
+    c.rect(40, h-145, w-80, 20, fill=1, stroke=0)
     c.setFillColorRGB(0,0,0)
     c.setFont("Helvetica-Bold", 10)
-    c.drawString(50, h-129, f"Invoice No.: {data['invoice_no']}")
-    c.drawRightString(w-50, h-129, f"Invoice Date: {data['date']}")
+    c.drawString(50, h-139, f"Invoice No.: {data['invoice_no']}")
+    c.drawRightString(w-50, h-139, f"Invoice Date: {data['date']}")
 
     # --- BILL TO ---
     c.setFont("Helvetica-Bold", 9)
-    c.drawString(40, h-160, "BILL TO")
+    c.drawString(40, h-170, "BILL TO")
     c.setFont("Helvetica", 10)
-    c.drawString(40, h-175, data["customer"])
+    c.drawString(40, h-185, data["customer"])
     
+    # Updated: Show Date Range in Header
     c.setFont("Helvetica-Bold", 9)
-    c.drawRightString(w-40, h-160, f"Use Date: {data['travel_date']}")
-    c.drawRightString(w-40, h-175, f"Vehicle No: {data['vehicle']}")
+    c.drawRightString(w-40, h-170, f"Period: {data['from_date']} to {data['to_date']}")
+    c.drawRightString(w-40, h-185, f"Vehicle No: {data['vehicle']}")
 
-    # --- TABLE HEADER (Spacing Fixed) ---
-    y_head = h-210
+    # --- TABLE HEADER ---
+    y_head = h-220
     c.setStrokeColor(HexColor("#000000"))
     c.line(40, y_head, w-40, y_head)
     c.line(40, y_head-20, w-40, y_head-20)
     
     c.setFont("Helvetica-Bold", 9)
     c.drawString(50, y_head-14, "SERVICES")
-    # Moved QTY to 360, RATE to 450, AMOUNT to w-40 (555) to fix overlap
     c.drawRightString(360, y_head-14, "QTY.")
     c.drawRightString(450, y_head-14, "RATE")
     c.drawRightString(w-40, y_head-14, "AMOUNT")
@@ -191,22 +199,23 @@ def generate_local_pdf(data):
     y = y_head - 40
     c.setFont("Helvetica", 10)
 
-    # Row 1
+    # Row 1: Package
     c.drawString(50, y, f"{data['vehicle']} LOCAL USE")
-    c.drawRightString(360, y, "1 DAY")
+    c.drawRightString(360, y, f"{data['total_days']} DAYS")
     c.drawRightString(450, y, str(data['rate']))
     c.drawRightString(w-40, y, str(data['main_amount']))
     y -= 25
 
-    # Row 2
-    if data['extra_hrs_qty'] > 0:
+    # Row 2: Extra Hours (Formatted as HH:MM)
+    if data['extra_hrs_qty'] > 0 or data['extra_mins_qty'] > 0:
         c.drawString(50, y, "EXTRA HOURS")
-        c.drawRightString(360, y, f"{data['extra_hrs_qty']} HRS")
+        time_str = f"{int(data['extra_hrs_qty'])}:{int(data['extra_mins_qty']):02d} HRS"
+        c.drawRightString(360, y, time_str)
         c.drawRightString(450, y, str(data['extra_hrs_rate']))
         c.drawRightString(w-40, y, str(data['extra_hrs_amt']))
         y -= 25
 
-    # Row 3
+    # Row 3: Extra KMs
     if data['extra_kms_qty'] > 0:
         c.drawString(50, y, "EXTRA KM")
         c.drawRightString(360, y, f"{data['extra_kms_qty']} KMS")
@@ -239,11 +248,9 @@ def generate_local_pdf(data):
     c.drawRightString(w-50, y, f"Rs. {data['total']:.2f}")
 
     # --- FOOTER ---
-    
-    # 1. Start relative to totals
     y_footer = y - 60 
     
-    # 2. Bank Details (Left)
+    # Bank
     c.setFont("Helvetica-Bold", 9)
     c.drawString(40, y_footer, "BANK DETAILS")
     c.setFont("Helvetica", 8)
@@ -251,9 +258,7 @@ def generate_local_pdf(data):
     for line in BANK_DETAILS.split("\n"): text.textLine(line)
     c.drawText(text)
 
-    # 3. QR Code (Left-Center)
-    # Bank Text ends roughly at x=140. 
-    # We set QR at x=180 to give a "little gap" as requested.
+    # QR Code (Left-Center)
     qr_x = 180 
     qr_size = 100
     try:
@@ -262,7 +267,7 @@ def generate_local_pdf(data):
         c.drawString(qr_x + 10, y_footer - 95, "Scan to Pay")
     except: pass
 
-    # 4. Signature (Far Right)
+    # Signature
     try:
         c.drawImage("assets/signature.png", w-150, y_footer - 70, width=100, height=40)
         c.setFont("Helvetica-Bold", 8)
