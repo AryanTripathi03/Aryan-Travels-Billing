@@ -45,7 +45,7 @@ def generate_outstation_pdf(data):
     # Address Split (To look professional)
     c.setFont("Helvetica", 9)
     c.drawRightString(w-40, h-100, ADDRESS)
-    c.drawRightString(w-40, h-112, ADDRESS)
+    
 
     # --- BILL TO ---
     c.setFont("Helvetica-Bold", 10)
@@ -157,7 +157,6 @@ def generate_local_pdf(data):
     c.setFont("Helvetica", 9)
     # Split address to ensure it doesn't overlap logo
     c.drawRightString(w-40, h-65, ADDRESS)
-    c.drawRightString(w-40, h-77, ADDRESS)
     c.drawRightString(w-40, h-92, f"Mobile: {MOBILE}")
     c.drawRightString(w-40, h-105, f"Email: {EMAIL}")
 
@@ -262,7 +261,7 @@ def generate_local_pdf(data):
     qr_x = 180 
     qr_size = 100
     try:
-        c.drawImage("assets/payment_qr.png", qr_x, y_footer - 85, width=qr_size, height=qr_size)
+        c.drawImage("assets/payment_qr.png", qr_x, y_footer - 82, width=qr_size, height=qr_size)
         c.setFont("Helvetica-Bold", 8)
         c.drawString(qr_x + 10, y_footer - 95, "Scan to Pay")
     except: pass
