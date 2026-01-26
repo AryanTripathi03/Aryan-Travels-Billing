@@ -44,8 +44,8 @@ def generate_outstation_pdf(data):
     
     # Address Split (To look professional)
     c.setFont("Helvetica", 9)
-    c.drawRightString(w-40, h-100, ADDRESS_LINE1)
-    c.drawRightString(w-40, h-112, ADDRESS_LINE2)
+    c.drawRightString(w-40, h-100, ADDRESS)
+    c.drawRightString(w-40, h-112, ADDRESS)
 
     # --- BILL TO ---
     c.setFont("Helvetica-Bold", 10)
@@ -156,8 +156,8 @@ def generate_local_pdf(data):
     c.setFillColorRGB(0,0,0)
     c.setFont("Helvetica", 9)
     # Split address to ensure it doesn't overlap logo
-    c.drawRightString(w-40, h-65, ADDRESS_LINE1)
-    c.drawRightString(w-40, h-77, ADDRESS_LINE2)
+    c.drawRightString(w-40, h-65, ADDRESS)
+    c.drawRightString(w-40, h-77, ADDRESS)
     c.drawRightString(w-40, h-92, f"Mobile: {MOBILE}")
     c.drawRightString(w-40, h-105, f"Email: {EMAIL}")
 
