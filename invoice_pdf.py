@@ -9,8 +9,10 @@ RED = HexColor("#b30000")
 COMPANY_NAME = "ARYAN TRAVELS"
 MOBILE = "+91 9594442085 / +91 9920103070"
 EMAIL = "tripathiramesh.7299@gmail.com"
-# Split address to fit nicely
-ADDRESS = "02/B/16 MMRDA COLONY, J.V.L.R, OP DURGA NAGAR, ANDHERI EAST, MUMBAI - 400093"
+
+# Address split for professional layout
+ADDRESS_LINE1 = "02/B/16 MMRDA COLONY, J.V.L.R, OP DURGA NAGAR,"
+ADDRESS_LINE2 = "ANDHERI EAST, MUMBAI - 400093"
 
 BANK_DETAILS = (
     "Bank Details\n"
@@ -42,10 +44,9 @@ def generate_outstation_pdf(data):
     c.drawRightString(w-40, h-70, f"Mobile: {MOBILE}")
     c.drawRightString(w-40, h-85, f"Email: {EMAIL}")
     
-    # Address Split (To look professional)
     c.setFont("Helvetica", 9)
-    c.drawRightString(w-40, h-100, ADDRESS)
-    
+    c.drawRightString(w-40, h-100, ADDRESS_LINE1)
+    c.drawRightString(w-40, h-112, ADDRESS_LINE2)
 
     # --- BILL TO ---
     c.setFont("Helvetica-Bold", 10)
@@ -105,14 +106,11 @@ def generate_outstation_pdf(data):
     # --- FOOTER ---
     y_section = y2 - 100
     c.setFillColorRGB(0,0,0)
-    
-    # Bank (Left)
     c.setFont("Helvetica", 9)
     text = c.beginText(40, y_section)
     for line in BANK_DETAILS.split("\n"): text.textLine(line)
     c.drawText(text)
 
-    # QR (Right Side)
     qr_size = 120
     try:
         c.setFont("Helvetica-Bold", 8)
@@ -120,7 +118,6 @@ def generate_outstation_pdf(data):
         c.drawImage("assets/payment_qr.png", w-130, y_section - 110, width=qr_size, height=qr_size, mask='auto')
     except: pass
 
-    # Signature
     y_sig = y_section - 180
     if y_sig < 50: c.showPage(); y_sig = h - 150
     try: c.drawImage("assets/signature.png", 40, y_sig, width=120, height=40, mask='auto')
@@ -135,7 +132,7 @@ def generate_outstation_pdf(data):
 
 
 # ==========================================
-# 2. LOCAL PDF (UPDATED WITH REAL INFO)
+# 2. LOCAL PDF (DATE RANGE ADDED)
 # ==========================================
 def generate_local_pdf(data):
     buffer = BytesIO()
@@ -155,8 +152,8 @@ def generate_local_pdf(data):
     
     c.setFillColorRGB(0,0,0)
     c.setFont("Helvetica", 9)
-    # Split address to ensure it doesn't overlap logo
-    c.drawRightString(w-40, h-65, ADDRESS)
+    c.drawRightString(w-40, h-65, ADDRESS_LINE1)
+    c.drawRightString(w-40, h-77, ADDRESS_LINE2)
     c.drawRightString(w-40, h-92, f"Mobile: {MOBILE}")
     c.drawRightString(w-40, h-105, f"Email: {EMAIL}")
 
@@ -177,9 +174,7 @@ def generate_local_pdf(data):
     c.setFont("Helvetica", 10)
     c.drawString(40, h-185, data["customer"])
     
-    # Updated: Show Date Range in Header
     c.setFont("Helvetica-Bold", 9)
-    c.drawRightString(w-40, h-170, f"Period: {data['from_date']} to {data['to_date']}")
     c.drawRightString(w-40, h-185, f"Vehicle No: {data['vehicle']}")
 
     # --- TABLE HEADER ---
@@ -200,12 +195,18 @@ def generate_local_pdf(data):
 
     # Row 1: Package
     c.drawString(50, y, f"{data['vehicle']} LOCAL USE")
+    
+    # --- DATE RANGE (ADDED HERE) ---
+    c.setFont("Helvetica", 8)
+    c.drawString(50, y-12, f"({data['from_date']} to {data['to_date']})")
+    c.setFont("Helvetica", 10) # Reset Font
+    
     c.drawRightString(360, y, f"{data['total_days']} DAYS")
     c.drawRightString(450, y, str(data['rate']))
     c.drawRightString(w-40, y, str(data['main_amount']))
     y -= 25
 
-    # Row 2: Extra Hours (Formatted as HH:MM)
+    # Row 2: Extra Hours
     if data['extra_hrs_qty'] > 0 or data['extra_mins_qty'] > 0:
         c.drawString(50, y, "EXTRA HOURS")
         time_str = f"{int(data['extra_hrs_qty'])}:{int(data['extra_mins_qty']):02d} HRS"
@@ -249,7 +250,6 @@ def generate_local_pdf(data):
     # --- FOOTER ---
     y_footer = y - 60 
     
-    # Bank
     c.setFont("Helvetica-Bold", 9)
     c.drawString(40, y_footer, "BANK DETAILS")
     c.setFont("Helvetica", 8)
@@ -257,16 +257,14 @@ def generate_local_pdf(data):
     for line in BANK_DETAILS.split("\n"): text.textLine(line)
     c.drawText(text)
 
-    # QR Code (Left-Center)
     qr_x = 180 
     qr_size = 100
     try:
-        c.drawImage("assets/payment_qr.png", qr_x, y_footer - 82, width=qr_size, height=qr_size)
+        c.drawImage("assets/payment_qr.png", qr_x, y_footer - 85, width=qr_size, height=qr_size)
         c.setFont("Helvetica-Bold", 8)
         c.drawString(qr_x + 10, y_footer - 95, "Scan to Pay")
     except: pass
 
-    # Signature
     try:
         c.drawImage("assets/signature.png", w-150, y_footer - 70, width=100, height=40)
         c.setFont("Helvetica-Bold", 8)
