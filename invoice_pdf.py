@@ -244,8 +244,8 @@ def generate_local_pdf(data):
     c.line(w-200, y+15, w-40, y+15)
     
     c.setFont("Helvetica-Bold", 12)
-    c.drawRightString(w-120, y, "Total Amount")
-    c.drawRightString(w-50, y, f"Rs. {data['total']:.2f}")
+    c.drawRightString(w-180, y, "Total Amount")
+    c.drawRightString(w-40, y, f"Rs. {data['total']:.2f}")
 
     # --- FOOTER ---
     y_footer = y - 60 
