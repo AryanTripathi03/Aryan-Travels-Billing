@@ -1,5 +1,6 @@
 import streamlit as st
 from datetime import date
+import os
 from invoice_pdf import generate_outstation_pdf, generate_local_pdf
 
 st.set_page_config(page_title="Aryan Travels Billing", layout="centered")
@@ -19,14 +20,42 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
+# ---- LOGIC: MANAGE INVOICE NUMBER ----
+def get_invoice_number():
+    # If file doesn't exist, start at 1001
+    if not os.path.exists("invoice_counter.txt"):
+        with open("invoice_counter.txt", "w") as f:
+            f.write("1001")
+        return 1001
+    # Read the last number
+    with open("invoice_counter.txt", "r") as f:
+        try:
+            return int(f.read())
+        except:
+            return 1001
+
+def increment_invoice_number(current_no):
+    # Save the NEXT number (current + 1)
+    with open("invoice_counter.txt", "w") as f:
+        f.write(str(current_no + 1))
+
 # ---- SIDEBAR ----
-st.sidebar.image("assets/logo.png", width=150)
+try:
+    st.sidebar.image("assets/logo.png", width=150)
+except:
+    st.sidebar.write("ARYAN TRAVELS")
+    
 invoice_type = st.sidebar.radio("Select Invoice Type", ["Outstation Trip", "Local Trip"])
 
 st.title(f"{invoice_type}")
 
-if "invoice_no" not in st.session_state:
-    st.session_state.invoice_no = 1001
+# Load the number from file
+current_invoice_no = get_invoice_number()
+
+# Allow manual override (Important for Mobile usage)
+col_inv, col_empty = st.columns([1, 2])
+with col_inv:
+    invoice_no = st.number_input("Invoice No.", value=current_invoice_no, step=1)
 
 # ---- INPUTS ----
 col1, col2 = st.columns(2)
@@ -66,7 +95,7 @@ if invoice_type == "Outstation Trip":
 
     if st.button("Generate Outstation Bill"):
         data = {
-            "invoice_no": st.session_state.invoice_no,
+            "invoice_no": invoice_no,
             "date": date.today().strftime("%d-%m-%Y"),
             "customer": customer, "vehicle": vehicle,
             "kms": kms, "rate": rate, "main_amount": main_amount,
@@ -74,12 +103,18 @@ if invoice_type == "Outstation Trip":
             "extras": extras, "total": total
         }
         pdf = generate_outstation_pdf(data)
-        st.success("Invoice Generated!")
-        st.download_button("Download PDF", pdf, "outstation.pdf", "application/pdf")
-        st.session_state.invoice_no += 1
+        
+        # Save the new number for next time
+        increment_invoice_number(invoice_no)
+        
+        st.success(f"Invoice {invoice_no} Generated!")
+        st.download_button("Download PDF", pdf, f"Invoice_{invoice_no}.pdf", "application/pdf")
+        
+        # Refresh to show new number (optional, requires rerun)
+        # st.experimental_rerun()
 
 # ===========================
-# 2. LOCAL TRIP (DATE RANGE LOGIC)
+# 2. LOCAL TRIP
 # ===========================
 else:
     # --- DATE RANGE PICKER ---
@@ -97,7 +132,6 @@ else:
     l1, l2 = st.columns(2)
     base_rate = l1.number_input("Package Rate (Per Day)", value=3000.0)
     
-    # Base Amount = Rate * Days
     base_amount = base_rate * total_days
     
     st.write("---")
@@ -118,10 +152,8 @@ else:
     toll_local = st.number_input("Toll / Parking (Local)", step=50.0)
 
     # --- CALCULATION ---
-    # Convert Minutes to fraction (e.g. 30 mins = 0.5 hr)
     total_extra_hours = e_hr_qty + (e_min_qty / 60)
     extra_hr_amt = total_extra_hours * e_hr_rate
-    
     extra_km_amt = e_km_qty * e_km_rate
     
     subtotal = base_amount + extra_hr_amt + extra_km_amt
@@ -131,7 +163,7 @@ else:
 
     if st.button("Generate Local Bill"):
         data = {
-            "invoice_no": st.session_state.invoice_no,
+            "invoice_no": invoice_no,
             "date": date.today().strftime("%d-%m-%Y"),
             "from_date": from_d.strftime("%d-%m-%Y"),
             "to_date": to_d.strftime("%d-%m-%Y"),
@@ -139,15 +171,16 @@ else:
             "customer": customer, "mobile": mobile, "vehicle": vehicle,
             "rate": base_rate, "main_amount": base_amount,
             
-            "extra_hrs_qty": e_hr_qty, 
-            "extra_mins_qty": e_min_qty, 
-            "extra_hrs_rate": e_hr_rate, 
-            "extra_hrs_amt": extra_hr_amt,
+            "extra_hrs_qty": e_hr_qty, "extra_mins_qty": e_min_qty, 
+            "extra_hrs_rate": e_hr_rate, "extra_hrs_amt": extra_hr_amt,
             
             "extra_kms_qty": e_km_qty, "extra_kms_rate": e_km_rate, "extra_kms_amt": extra_km_amt,
             "subtotal": subtotal, "toll": toll_local, "total": total_local
         }
         pdf = generate_local_pdf(data)
-        st.success("Local Bill Generated!")
-        st.download_button("Download Local Bill", pdf, "local_bill.pdf", "application/pdf")
-        st.session_state.invoice_no += 1
+        
+        # Save the new number
+        increment_invoice_number(invoice_no)
+
+        st.success(f"Invoice {invoice_no} Generated!")
+        st.download_button("Download Local Bill", pdf, f"Invoice_{invoice_no}.pdf", "application/pdf")
