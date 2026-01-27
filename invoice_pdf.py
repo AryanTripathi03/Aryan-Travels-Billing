@@ -3,16 +3,14 @@ from reportlab.pdfgen import canvas
 from reportlab.lib.colors import HexColor
 from io import BytesIO
 
-# ---- CONFIGURATION (YOUR REAL DETAILS) ----
+# ---- CONFIGURATION ----
 GREEN = HexColor("#8FBF3D")
 RED = HexColor("#b30000")
 COMPANY_NAME = "ARYAN TRAVELS"
 MOBILE = "+91 9594442085 / +91 9920103070"
 EMAIL = "tripathiramesh.7299@gmail.com"
-
-# Address split for professional layout
-ADDRESS_LINE1 = "02/B/16 MMRDA COLONY, J.V.L.R, OP DURGA NAGAR,"
-ADDRESS_LINE2 = "ANDHERI EAST, MUMBAI - 400093"
+# Single line address to prevent errors
+ADDRESS = "02/B/16 MMRDA COLONY, J.V.L.R, OP DURGA NAGAR, ANDHERI EAST, MUMBAI - 400093"
 
 BANK_DETAILS = (
     "Bank Details\n"
@@ -31,7 +29,7 @@ def generate_outstation_pdf(data):
     c = canvas.Canvas(buffer, pagesize=A4)
     w, h = A4
 
-    # --- HEADER ---
+    # HEADER
     try:
         c.drawImage("assets/logo.png", 40, h-95, width=120, height=60, mask='auto')
     except:
@@ -44,11 +42,10 @@ def generate_outstation_pdf(data):
     c.drawRightString(w-40, h-70, f"Mobile: {MOBILE}")
     c.drawRightString(w-40, h-85, f"Email: {EMAIL}")
     
-    c.setFont("Helvetica", 9)
-    c.drawRightString(w-40, h-100, ADDRESS_LINE1)
-    c.drawRightString(w-40, h-112, ADDRESS_LINE2)
+    c.setFont("Helvetica", 8)
+    c.drawRightString(w-40, h-100, ADDRESS)
 
-    # --- BILL TO ---
+    # BILL TO
     c.setFont("Helvetica-Bold", 10)
     c.drawString(40, h-150, "BILL TO")
     c.setFont("Helvetica", 10)
@@ -56,7 +53,7 @@ def generate_outstation_pdf(data):
     c.drawRightString(w-40, h-150, f"Invoice #: {data['invoice_no']}")
     c.drawRightString(w-40, h-165, f"Date: {data['date']}")
 
-    # --- TABLE ---
+    # TABLE
     c.setFillColor(GREEN)
     c.rect(40, h-200, w-80, 22, fill=1, stroke=0)
     c.setFillColorRGB(1,1,1)
@@ -90,7 +87,7 @@ def generate_outstation_pdf(data):
         c.drawRightString(w-50, y2, f"Rs. {amt:.2f}")
         y2 -= 18
 
-    # --- TOTALS ---
+    # TOTALS
     c.setStrokeColor(HexColor("#cccccc"))
     c.line(350, y2-10, w-40, y2-10)
     c.setFont("Helvetica", 10)
@@ -101,9 +98,12 @@ def generate_outstation_pdf(data):
     c.rect(350, y2-60, w-390, 22, fill=1, stroke=0)
     c.setFillColorRGB(1,1,1)
     c.setFont("Helvetica-Bold", 11)
-    c.drawRightString(w-50, y2-55, f"Grand Total  Rs. {data['total']:.2f}")
+    
+    # FIXED OVERLAP for Outstation as well
+    c.drawRightString(w-180, y2-55, "Grand Total")
+    c.drawRightString(w-50, y2-55, f"Rs. {data['total']:,.2f}")
 
-    # --- FOOTER ---
+    # FOOTER
     y_section = y2 - 100
     c.setFillColorRGB(0,0,0)
     c.setFont("Helvetica", 9)
@@ -132,14 +132,14 @@ def generate_outstation_pdf(data):
 
 
 # ==========================================
-# 2. LOCAL PDF (DATE RANGE ADDED)
+# 2. LOCAL PDF (WITH OVERLAP FIX)
 # ==========================================
 def generate_local_pdf(data):
     buffer = BytesIO()
     c = canvas.Canvas(buffer, pagesize=A4)
     w, h = A4
 
-    # --- HEADER ---
+    # HEADER
     try:
         c.drawImage("assets/logo.png", 40, h-95, width=120, height=60, mask='auto')
     except:
@@ -151,16 +151,16 @@ def generate_local_pdf(data):
     c.drawRightString(w-40, h-50, COMPANY_NAME)
     
     c.setFillColorRGB(0,0,0)
+    c.setFont("Helvetica", 8)
+    c.drawRightString(w-40, h-65, ADDRESS)
     c.setFont("Helvetica", 9)
-    c.drawRightString(w-40, h-65, ADDRESS_LINE1)
-    c.drawRightString(w-40, h-77, ADDRESS_LINE2)
-    c.drawRightString(w-40, h-92, f"Mobile: {MOBILE}")
-    c.drawRightString(w-40, h-105, f"Email: {EMAIL}")
+    c.drawRightString(w-40, h-80, f"Mobile: {MOBILE}")
+    c.drawRightString(w-40, h-92, f"Email: {EMAIL}")
 
     c.setStrokeColor(RED); c.setLineWidth(2)
-    c.line(40, h-115, w-40, h-115); c.setLineWidth(1)
+    c.line(40, h-105, w-40, h-105); c.setLineWidth(1)
 
-    # --- INFO BAR ---
+    # INFO BAR
     c.setFillColor(HexColor("#eeeeee"))
     c.rect(40, h-145, w-80, 20, fill=1, stroke=0)
     c.setFillColorRGB(0,0,0)
@@ -168,16 +168,17 @@ def generate_local_pdf(data):
     c.drawString(50, h-139, f"Invoice No.: {data['invoice_no']}")
     c.drawRightString(w-50, h-139, f"Invoice Date: {data['date']}")
 
-    # --- BILL TO ---
+    # BILL TO
     c.setFont("Helvetica-Bold", 9)
     c.drawString(40, h-170, "BILL TO")
     c.setFont("Helvetica", 10)
     c.drawString(40, h-185, data["customer"])
     
     c.setFont("Helvetica-Bold", 9)
+    c.drawRightString(w-40, h-170, f"Period: {data['from_date']} to {data['to_date']}")
     c.drawRightString(w-40, h-185, f"Vehicle No: {data['vehicle']}")
 
-    # --- TABLE HEADER ---
+    # TABLE HEADER
     y_head = h-220
     c.setStrokeColor(HexColor("#000000"))
     c.line(40, y_head, w-40, y_head)
@@ -189,24 +190,21 @@ def generate_local_pdf(data):
     c.drawRightString(450, y_head-14, "RATE")
     c.drawRightString(w-40, y_head-14, "AMOUNT")
 
-    # --- ROWS ---
+    # ROWS
     y = y_head - 40
     c.setFont("Helvetica", 10)
 
-    # Row 1: Package
+    # Row 1
     c.drawString(50, y, f"{data['vehicle']} LOCAL USE")
-    
-    # --- DATE RANGE (ADDED HERE) ---
     c.setFont("Helvetica", 8)
     c.drawString(50, y-12, f"({data['from_date']} to {data['to_date']})")
-    c.setFont("Helvetica", 10) # Reset Font
-    
+    c.setFont("Helvetica", 10)
     c.drawRightString(360, y, f"{data['total_days']} DAYS")
     c.drawRightString(450, y, str(data['rate']))
     c.drawRightString(w-40, y, str(data['main_amount']))
     y -= 25
 
-    # Row 2: Extra Hours
+    # Row 2
     if data['extra_hrs_qty'] > 0 or data['extra_mins_qty'] > 0:
         c.drawString(50, y, "EXTRA HOURS")
         time_str = f"{int(data['extra_hrs_qty'])}:{int(data['extra_mins_qty']):02d} HRS"
@@ -215,7 +213,7 @@ def generate_local_pdf(data):
         c.drawRightString(w-40, y, str(data['extra_hrs_amt']))
         y -= 25
 
-    # Row 3: Extra KMs
+    # Row 3
     if data['extra_kms_qty'] > 0:
         c.drawString(50, y, "EXTRA KM")
         c.drawRightString(360, y, f"{data['extra_kms_qty']} KMS")
@@ -223,7 +221,7 @@ def generate_local_pdf(data):
         c.drawRightString(w-40, y, str(data['extra_kms_amt']))
         y -= 25
 
-    # --- TOTALS ---
+    # TOTALS
     y -= 10
     c.setStrokeColor(HexColor("#cccccc"))
     c.line(40, y, w-40, y)
@@ -231,7 +229,7 @@ def generate_local_pdf(data):
 
     c.setFont("Helvetica-Bold", 10)
     c.drawString(40, y, "SUBTOTAL")
-    c.drawRightString(w-50, y, f"Rs. {data['subtotal']:.2f}")
+    c.drawRightString(w-50, y, f"Rs. {data['subtotal']:,.2f}") # Comma format
 
     if data['toll'] > 0:
         y -= 20
@@ -239,15 +237,17 @@ def generate_local_pdf(data):
         c.drawRightString(w-120, y, "Toll / Parking :")
         c.drawRightString(w-50, y, f"Rs. {data['toll']}")
 
+    # ---- TOTAL FIX IS HERE ----
     y -= 25
     c.setStrokeColor(HexColor("#000000"))
     c.line(w-200, y+15, w-40, y+15)
     
     c.setFont("Helvetica-Bold", 12)
-    c.drawRightString(w-180, y, "Total Amount")
-    c.drawRightString(w-40, y, f"Rs. {data['total']:.2f}")
+    # Moved label to w-180 to allow space for Rs. 1,20,000
+    c.drawRightString(w-180, y, "Total Amount") 
+    c.drawRightString(w-40, y, f"Rs. {data['total']:,.2f}")
 
-    # --- FOOTER ---
+    # FOOTER
     y_footer = y - 60 
     
     c.setFont("Helvetica-Bold", 9)
