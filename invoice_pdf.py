@@ -18,6 +18,7 @@ BANK_DETAILS = (
     "A/C No: 000401555967\n"
     "IFSC: 0000004\n"
     "Branch: Nariman Point"
+    "PAN: CGPPT8895P"
 )
 
 # ==========================================
