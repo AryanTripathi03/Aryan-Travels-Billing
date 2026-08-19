@@ -17,7 +17,7 @@ BANK_DETAILS = (
     "Name: Ramesh Kumar Tripathi\n"
     "A/C No: 000401555967\n"
     "IFSC: 0000004\n"
-    "Branch: Nariman Point"
+    "Branch: Nariman Point\n"
     "PAN: CGPPT8895P"
 )
 
