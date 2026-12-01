@@ -13,11 +13,11 @@ ADDRESS = "02/B/16 MMRDA COLONY, J.V.L.R, OP DURGA NAGAR, ANDHERI EAST, MUMBAI -
 
 BANK_DETAILS = (
     "Bank Details\n"
-    "Bank Name: ICICI Bank\n"
-    "Name: Ramesh Kumar Tripathi\n"
-    "A/C No: 000401555967\n"
-    "IFSC: 0000004\n"
-    "Branch: Nariman Point\n"
+    "Bank Name: Axis Bank\n"
+    "Name: Aryan Travels\n"
+    "A/C No: 924020028153974\n"
+    "IFSC: UTIB0004683\n"
+    "Branch: Poonam Nagar\n"
     "PAN: CGPPT8895P"
 )
 
